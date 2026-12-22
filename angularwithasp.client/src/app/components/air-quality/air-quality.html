@@ -1,0 +1,93 @@
+<section class="page-section">
+  <div class="section-header">
+    <div>
+      <h2>Air Quality & Environment</h2>
+      <p class="subtitle">
+        Live environmental metrics served from the ASP.NET Core <code>/api/airquality</code> endpoint.
+      </p>
+    </div>
+
+    <div class="toolbar">
+      <select
+        class="input select"
+        [ngModel]="selectedCity()"
+        (ngModelChange)="onCityChange($event)"
+        aria-label="Filter by city"
+      >
+        <option value="all">All Cities</option>
+        @for (city of cities; track city) {
+          <option [value]="city">{{ city }}</option>
+        }
+      </select>
+      <button type="button" class="btn btn-primary" (click)="loadMetrics()" [disabled]="loading()">
+        {{ loading() ? 'Refreshing…' : '↻ Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  @if (error(); as err) {
+    <div class="alert alert-error">
+      <span>{{ err }}</span>
+      <button type="button" class="btn btn-sm" (click)="loadMetrics()">Retry</button>
+    </div>
+  }
+
+  @if (loading() && metrics().length === 0) {
+    <div class="card empty-state">
+      <p><em>Loading air quality readings from backend…</em></p>
+    </div>
+  }
+
+  @if (metrics().length > 0) {
+    <div class="stats-grid">
+      <div class="card stat-card">
+        <span class="stat-label">Average AQI</span>
+        <strong class="stat-value">{{ averageAqi() }}</strong>
+        <span class="stat-meta">{{ metrics().length }} monitoring station(s)</span>
+      </div>
+      @if (cleanestCity(); as best) {
+        <div class="card stat-card">
+          <span class="stat-label">Cleanest Air</span>
+          <strong class="stat-value accent-good">{{ best.city }}</strong>
+          <span class="stat-meta">AQI {{ best.aqi }} · {{ best.status }}</span>
+        </div>
+      }
+      <div class="card stat-card">
+        <span class="stat-label">Last Synced</span>
+        <strong class="stat-value">{{ metrics()[0].updatedAt | date: 'shortTime' }}</strong>
+        <span class="stat-meta">Real-time API feed</span>
+      </div>
+    </div>
+
+    <div class="card-grid aqi-grid">
+      @for (item of metrics(); track item.city) {
+        <article class="card aqi-card" [class]="getStatusClass(item.status)">
+          <div class="aqi-header">
+            <h3>{{ item.city }}</h3>
+            <span class="badge status-badge">{{ item.status }}</span>
+          </div>
+
+          <div class="aqi-score-row">
+            <span class="aqi-value">{{ item.aqi }}</span>
+            <span class="aqi-unit">AQI</span>
+          </div>
+
+          <div class="progress-track" aria-label="AQI level">
+            <div class="progress-fill" [style.width.%]="getAqiPercent(item.aqi)"></div>
+          </div>
+
+          <p class="aqi-advisory">{{ item.advisory }}</p>
+
+          <dl class="metric-list">
+            <div><dt>PM2.5</dt><dd>{{ item.pm25 }} µg/m³</dd></div>
+            <div><dt>PM10</dt><dd>{{ item.pm10 }} µg/m³</dd></div>
+            <div><dt>Humidity</dt><dd>{{ item.humidity }}%</dd></div>
+            <div><dt>Wind</dt><dd>{{ item.windSpeedKmh }} km/h</dd></div>
+            <div><dt>UV Index</dt><dd>{{ item.uvIndex }}</dd></div>
+            <div><dt>Visibility</dt><dd>{{ item.visibilityKm }} km</dd></div>
+          </dl>
+        </article>
+      }
+    </div>
+  }
+</section>

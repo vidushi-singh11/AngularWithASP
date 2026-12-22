@@ -1,0 +1,146 @@
+<section class="page-section">
+  <div class="section-header">
+    <div>
+      <h2>Daily Planner</h2>
+      <p class="subtitle">Organize weather-aware tasks with priorities, filters, and automatic browser storage.</p>
+    </div>
+
+    @if (completedCount() > 0) {
+      <button type="button" class="btn" (click)="clearCompleted()">
+        Clear Completed ({{ completedCount() }})
+      </button>
+    }
+  </div>
+
+  <div class="stats-grid">
+    <div class="card stat-card">
+      <span class="stat-label">Total Tasks</span>
+      <strong class="stat-value">{{ tasks().length }}</strong>
+      <span class="stat-meta">Saved in local storage</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Active</span>
+      <strong class="stat-value accent-warm">{{ activeCount() }}</strong>
+      <span class="stat-meta">Remaining today</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Progress</span>
+      <strong class="stat-value accent-good">{{ completionPercent() }}%</strong>
+      <div class="progress-track compact">
+        <div class="progress-fill" [style.width.%]="completionPercent()"></div>
+      </div>
+    </div>
+  </div>
+
+  <form class="card add-form" (ngSubmit)="addTask()">
+    <input
+      type="text"
+      class="input task-input"
+      name="taskTitle"
+      placeholder="Add a task (e.g., Carry an umbrella for evening commute)…"
+      [ngModel]="newTitle()"
+      (ngModelChange)="newTitle.set($event)"
+      required
+    />
+    <select
+      class="input select"
+      name="taskCategory"
+      [ngModel]="newCategory()"
+      (ngModelChange)="newCategory.set($event)"
+      aria-label="Category"
+    >
+      @for (cat of categories; track cat) {
+        <option [value]="cat">{{ cat }}</option>
+      }
+    </select>
+    <select
+      class="input select"
+      name="taskPriority"
+      [ngModel]="newPriority()"
+      (ngModelChange)="newPriority.set($event)"
+      aria-label="Priority"
+    >
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
+    <button type="submit" class="btn btn-primary" [disabled]="!newTitle().trim()">
+      + Add Task
+    </button>
+  </form>
+
+  <div class="filter-bar">
+    <div class="segmented" role="tablist" aria-label="Filter tasks">
+      <button
+        type="button"
+        class="seg-btn"
+        [class.active]="filter() === 'all'"
+        (click)="filter.set('all')"
+      >
+        All ({{ tasks().length }})
+      </button>
+      <button
+        type="button"
+        class="seg-btn"
+        [class.active]="filter() === 'active'"
+        (click)="filter.set('active')"
+      >
+        Active ({{ activeCount() }})
+      </button>
+      <button
+        type="button"
+        class="seg-btn"
+        [class.active]="filter() === 'completed'"
+        (click)="filter.set('completed')"
+      >
+        Done ({{ completedCount() }})
+      </button>
+    </div>
+
+    <input
+      type="search"
+      class="input search-input"
+      placeholder="Search tasks or categories…"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+      aria-label="Search tasks"
+    />
+  </div>
+
+  @if (filteredTasks().length === 0) {
+    <div class="card empty-state">
+      <p>No matching tasks found. Add one above or switch filters.</p>
+    </div>
+  } @else {
+    <ul class="task-list">
+      @for (task of filteredTasks(); track task.id) {
+        <li class="card task-item" [class.done]="task.completed">
+          <label class="task-check">
+            <input
+              type="checkbox"
+              [checked]="task.completed"
+              (change)="toggleTask(task.id)"
+            />
+            <span class="task-title">{{ task.title }}</span>
+          </label>
+
+          <div class="task-meta">
+            <span class="badge">{{ task.category }}</span>
+            <span class="badge priority-badge" [class]="'priority-' + task.priority">
+              {{ task.priority }}
+            </span>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="deleteTask(task.id)"
+              [attr.aria-label]="'Delete ' + task.title"
+              title="Delete task"
+            >
+              ✕
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

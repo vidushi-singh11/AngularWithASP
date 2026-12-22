@@ -1,0 +1,83 @@
+<section class="page-section">
+  <div class="section-header">
+    <div>
+      <h2>Live World Clock</h2>
+      <p class="subtitle">Real-time clocks ticking every second across your selected global cities.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="segmented" role="group" aria-label="Time format">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="!use24Hour()"
+          (click)="setFormat(false)"
+        >
+          12h
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="use24Hour()"
+          (click)="setFormat(true)"
+        >
+          24h
+        </button>
+      </div>
+
+      @if (availableCities().length > 0) {
+        <select
+          class="input select"
+          [ngModel]="cityToAdd()"
+          (ngModelChange)="cityToAdd.set($event)"
+          aria-label="Choose city to add"
+        >
+          <option value="">Add a city…</option>
+          @for (city of availableCities(); track city.id) {
+            <option [value]="city.id">{{ city.city }} ({{ city.region }})</option>
+          }
+        </select>
+        <button type="button" class="btn btn-primary" (click)="addCity()" [disabled]="!cityToAdd()">
+          + Add
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (activeCities().length === 0) {
+    <div class="card empty-state">
+      <p>No cities selected. Pick a city from the dropdown above to start tracking its time.</p>
+    </div>
+  } @else {
+    <div class="card-grid clock-grid">
+      @for (item of activeCities(); track item.id) {
+        <article class="card clock-card" [class.night]="!isDaytime(item.timeZone)">
+          <div class="clock-top">
+            <div>
+              <h3>{{ item.city }}</h3>
+              <span class="clock-region">{{ item.region }}</span>
+            </div>
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="removeCity(item.id)"
+              [attr.aria-label]="'Remove ' + item.city"
+              title="Remove city"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="clock-time">{{ formatTime(item.timeZone) }}</div>
+
+          <div class="clock-meta">
+            <span>{{ formatDate(item.timeZone) }}</span>
+            <span class="badge">{{ isDaytime(item.timeZone) ? '☀️ Day' : '🌙 Night' }}</span>
+          </div>
+
+          <div class="clock-tz">{{ getTimeZoneOffset(item.timeZone) }} · {{ item.timeZone }}</div>
+        </article>
+      }
+    </div>
+  }
+</section>

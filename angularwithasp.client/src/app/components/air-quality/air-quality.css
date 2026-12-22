@@ -1,0 +1,96 @@
+.aqi-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.aqi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 4px solid var(--border);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.aqi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.aqi-card.aqi-good { border-top-color: #10b981; }
+.aqi-card.aqi-good .progress-fill { background: #10b981; }
+.aqi-card.aqi-good .status-badge { background: #d1fae5; color: #065f46; }
+
+.aqi-card.aqi-moderate { border-top-color: #f59e0b; }
+.aqi-card.aqi-moderate .progress-fill { background: #f59e0b; }
+.aqi-card.aqi-moderate .status-badge { background: #fef3c7; color: #92400e; }
+
+.aqi-card.aqi-sensitive { border-top-color: #f97316; }
+.aqi-card.aqi-sensitive .progress-fill { background: #f97316; }
+.aqi-card.aqi-sensitive .status-badge { background: #ffedd5; color: #9a3412; }
+
+.aqi-card.aqi-poor { border-top-color: #ef4444; }
+.aqi-card.aqi-poor .progress-fill { background: #ef4444; }
+.aqi-card.aqi-poor .status-badge { background: #fee2e2; color: #991b1b; }
+
+.aqi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.aqi-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.aqi-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.aqi-value {
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.aqi-unit {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.aqi-advisory {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.metric-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin: 0.25rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.metric-list div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.metric-list dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.metric-list dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

@@ -1,0 +1,84 @@
+.clock-grid {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+.clock-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 100%);
+  border-top: 4px solid #0ea5e9;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.clock-card.night {
+  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+  border-color: #334155;
+  border-top-color: #818cf8;
+  color: #f8fafc;
+}
+
+.clock-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.clock-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.clock-top h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.clock-region {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.clock-card.night .clock-region,
+.clock-card.night .clock-tz {
+  color: #cbd5e1;
+}
+
+.clock-time {
+  font-size: 1.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.clock-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.clock-card.night .badge {
+  background: rgba(129, 140, 248, 0.22);
+  color: #e0e7ff;
+}
+
+.clock-tz {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  padding-top: 0.55rem;
+}
+
+.clock-card.night .clock-tz {
+  border-top-color: #334155;
+}
+
+.clock-card.night .icon-btn {
+  color: #cbd5e1;
+}
+
+.clock-card.night .icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}

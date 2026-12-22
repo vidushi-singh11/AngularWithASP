@@ -1,0 +1,111 @@
+<section class="page-section">
+  <div class="section-header">
+    <div>
+      <h2 id="tableLabel">Weather Forecast</h2>
+      <p class="subtitle">
+        Live 5-day forecast fetched from the ASP.NET Core <code>/weatherforecast</code> API.
+        @if (lastUpdated(); as updated) {
+          <span>Updated {{ updated | date: 'mediumTime' }}</span>
+        }
+      </p>
+    </div>
+
+    <div class="toolbar">
+      <div class="segmented" role="group" aria-label="Temperature unit">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="unit() === 'C'"
+          (click)="toggleUnit('C')"
+        >
+          °C
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="unit() === 'F'"
+          (click)="toggleUnit('F')"
+        >
+          °F
+        </button>
+      </div>
+      <button type="button" class="btn btn-primary" (click)="getForecasts()" [disabled]="loading()">
+        {{ loading() ? 'Refreshing…' : '↻ Refresh' }}
+      </button>
+    </div>
+  </div>
+
+  @if (error(); as err) {
+    <div class="alert alert-error">
+      <span>{{ err }}</span>
+      <button type="button" class="btn btn-sm" (click)="getForecasts()">Retry</button>
+    </div>
+  }
+
+  @if (loading() && forecasts().length === 0) {
+    <div class="card empty-state">
+      <p><em>Loading weather forecast from backend…</em></p>
+    </div>
+  }
+
+  @if (forecasts().length > 0) {
+    <div class="stats-grid">
+      <div class="card stat-card">
+        <span class="stat-label">Average</span>
+        <strong class="stat-value">{{ avgTemp() }}°{{ unit() }}</strong>
+        <span class="stat-meta">Across {{ forecasts().length }} days</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Highest</span>
+        <strong class="stat-value accent-warm">{{ highTemp() }}°{{ unit() }}</strong>
+        <span class="stat-meta">Peak forecast</span>
+      </div>
+      <div class="card stat-card">
+        <span class="stat-label">Lowest</span>
+        <strong class="stat-value accent-cool">{{ lowTemp() }}°{{ unit() }}</strong>
+        <span class="stat-meta">Coolest forecast</span>
+      </div>
+    </div>
+
+    <div class="card-grid forecast-grid">
+      @for (forecast of forecasts(); track forecast.date) {
+        <article class="card forecast-card" [class]="getTempClass(forecast.temperatureC)">
+          <div class="forecast-top">
+            <span class="forecast-date">{{ forecast.date | date: 'EEE, MMM d' }}</span>
+            <span class="forecast-icon" aria-hidden="true">{{ getSummaryIcon(forecast.summary) }}</span>
+          </div>
+          <div class="forecast-temp">{{ getDisplayTemp(forecast) }}°{{ unit() }}</div>
+          <div class="forecast-summary">{{ forecast.summary }}</div>
+          <div class="forecast-alt">
+            {{ forecast.temperatureC }}°C / {{ forecast.temperatureF }}°F
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="card table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Temp. (°C)</th>
+            <th>Temp. (°F)</th>
+            <th>Summary</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (forecast of forecasts(); track forecast.date) {
+            <tr>
+              <td>{{ forecast.date }}</td>
+              <td>{{ forecast.temperatureC }}</td>
+              <td>{{ forecast.temperatureF }}</td>
+              <td>
+                <span class="badge">{{ getSummaryIcon(forecast.summary) }} {{ forecast.summary }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
